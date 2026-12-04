@@ -1,3 +1,17 @@
+# [2.0.0](https://github.com/fgiova/cjs-esm-ts-builder/compare/1.2.0...2.0.0) (2026-12-04)
+
+
+* feat!: support TypeScript 7 and Node.js 24 ([896a2cd](https://github.com/fgiova/cjs-esm-ts-builder/commit/896a2cd13cddd8f3930ec0617c1d7980b8d2bb72))
+
+
+### BREAKING CHANGES
+
+* requires typescript >= 7 and Node.js >= 24. Consumers
+should set module esnext and moduleResolution bundler in tsconfig; with
+nodenext and verbatimModuleSyntax, type checking fails with TS1295.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [1.2.0](https://github.com/fgiova/cjs-esm-ts-builder/compare/1.1.1...1.2.0) (2025-04-08)
 
 
