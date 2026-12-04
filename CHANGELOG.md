@@ -1,3 +1,10 @@
+## [2.0.1](https://github.com/fgiova/cjs-esm-ts-builder/compare/2.0.0...2.0.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* rewrite relative .ts specifiers in CJS declarations ([7b325a0](https://github.com/fgiova/cjs-esm-ts-builder/commit/7b325a053e4ee646a0084a8074ba57a938d188f2))
+
 # [2.0.0](https://github.com/fgiova/cjs-esm-ts-builder/compare/1.2.0...2.0.0) (2026-12-04)
 
 
