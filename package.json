@@ -45,6 +45,7 @@
   },
   "scripts": {
     "build": "node build.ts",
+    "test": "node --test",
     "lint": "biome ci",
     "fix": "biome check --write"
   },

@@ -93,7 +93,7 @@ build(options)
 
 ## Configure tsconfig.json
 The builder runs `tsc` twice, overriding these options from the command line:
-- CJS: `--module commonjs --moduleResolution bundler --verbatimModuleSyntax false` (dynamic `import()` becomes `require()`, as in 1.x)
+- CJS: `--module commonjs --moduleResolution bundler --verbatimModuleSyntax false` (dynamic `import()` becomes `require()`, as in 1.x), then rewrites relative `.ts`/`.mts`/`.cts` imports in the declaration files to `.js`/`.mjs`/`.cjs`
 - ESM: `--module esnext --moduleResolution bundler`, then rewrites relative imports to `.mjs`
 
 Both builds use `bundler`: TypeScript 7 removed `node10`, and with `nodenext` the output format follows the package.json `type`, so one package cannot emit both CJS and ESM. `bundler` only affects type checking during the build, not the emitted code.
