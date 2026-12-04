@@ -1,11 +1,8 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+import { rewriteSpecifiers, toJsSpecifier } from "../specifiers/index.ts";
 
 const relativePath = async (sourceFile: string, targetFile: string) => {
-	targetFile = targetFile
-		.trim()
-		.slice(1, targetFile.length - 1)
-		.replace(/\.[jt]s$/, "");
 	const sourceDir = path.dirname(sourceFile);
 	const targetElement = path.resolve(sourceDir, `${targetFile}`);
 	try {
@@ -33,48 +30,16 @@ const relativePath = async (sourceFile: string, targetFile: string) => {
 	}
 };
 
-const replaceInlineImports = async (
-	content: string,
-	sourceFile: string,
-): Promise<string> => {
-	const pattern = /import\((.*?)\)/g;
-
-	while (true) {
-		const match = pattern.exec(content);
-
-		if (match === null) {
-			return content;
-		}
-
-		const importDeclaration = match[1];
-		const importModule = await relativePath(sourceFile, importDeclaration);
-		if (!importModule) {
-			continue;
-		}
-		content = content.replace(importDeclaration, `"${importModule}.mjs"`);
+const toEsmSpecifier = async (specifier: string, sourceFile: string) => {
+	const explicit = toJsSpecifier(specifier) ?? specifier;
+	if (/\.[cm]js$/.test(explicit)) {
+		return explicit === specifier ? null : explicit;
 	}
-};
-
-const replaceExportImportDeclarations = async (
-	content: string,
-	sourceFile: string,
-): Promise<string> => {
-	const pattern = /(export|import)(.*) from ("(.*)");/g;
-
-	while (true) {
-		const match = pattern.exec(content);
-
-		if (match === null) {
-			return content;
-		}
-
-		const declaration = match[3];
-		const importModule = await relativePath(sourceFile, declaration);
-		if (!importModule) {
-			continue;
-		}
-		content = content.replace(declaration, `"${importModule}.mjs"`);
+	if (explicit.endsWith(".js")) {
+		return `${explicit.slice(0, -3)}.mjs`;
 	}
+	const target = await relativePath(sourceFile, explicit);
+	return target ? `${target}.mjs` : null;
 };
 
 const replaceDirname = (content: string): string => {
@@ -83,15 +48,10 @@ const replaceDirname = (content: string): string => {
 		.replaceAll(/(?<!\))__filename(?!\()/g, "import.meta.filename");
 };
 
-const replaceDeclarations = async (
-	content: string,
-	sourceFile: string,
-): Promise<string> => {
-	return await replaceInlineImports(
-		await replaceExportImportDeclarations(replaceDirname(content), sourceFile),
-		sourceFile,
+const replaceDeclarations = (content: string, sourceFile: string) =>
+	rewriteSpecifiers(replaceDirname(content), (specifier) =>
+		toEsmSpecifier(specifier, sourceFile),
 	);
-};
 
 const fileIsProcessable = (sourcepath: string) => {
 	const extname = path.extname(sourcepath);
