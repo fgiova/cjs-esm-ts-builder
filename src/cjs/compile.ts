@@ -1,12 +1,13 @@
-import {Command} from "../command/index";
-import {toDts} from "../type-only-files";
+import { Command } from "../command/index.ts";
+import { toDts } from "../type-only-files/index.ts";
 
 export const compile = async (outDir: string, target: string) => {
 	const options = [
 		`--outDir ${outDir}`,
 		`--target ${target}`,
-		"--module CommonJS",
-		"--moduleResolution Node",
+		"--module commonjs",
+		"--moduleResolution bundler",
+		"--verbatimModuleSyntax false",
 		"--declaration",
 	].join(" ");
 

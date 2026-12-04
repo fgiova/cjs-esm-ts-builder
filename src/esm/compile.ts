@@ -1,6 +1,6 @@
-import {Command} from "../command";
-import {toEsm} from "./cjs-to-esm";
-import {toDts} from "../type-only-files";
+import { Command } from "../command/index.ts";
+import { toDts } from "../type-only-files/index.ts";
+import { toEsm } from "./cjs-to-esm.ts";
 
 export const compile = async (outDir: string, target: string) => {
 	const options = [
@@ -8,7 +8,7 @@ export const compile = async (outDir: string, target: string) => {
 		`--target ${target}`,
 		"--module esnext",
 		"--declaration",
-		"--moduleResolution node"
+		"--moduleResolution bundler",
 	].join(" ");
 
 	const commandLine = `npx tsc ${options}`;

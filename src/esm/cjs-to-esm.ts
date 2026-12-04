@@ -1,40 +1,42 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import * as path from "node:path";
 import * as fs from "node:fs/promises";
+import * as path from "node:path";
 
 const relativePath = async (sourceFile: string, targetFile: string) => {
-	targetFile = targetFile.trim().slice(1, targetFile.length - 1).replace(".js", "");
+	targetFile = targetFile
+		.trim()
+		.slice(1, targetFile.length - 1)
+		.replace(/\.[jt]s$/, "");
 	const sourceDir = path.dirname(sourceFile);
-	const targetElement= path.resolve(sourceDir, `${targetFile}`);
+	const targetElement = path.resolve(sourceDir, `${targetFile}`);
 	try {
 		const stat = await fs.stat(targetElement);
-		if(stat.isDirectory()) {
+		if (stat.isDirectory()) {
 			return `${targetFile}/index`;
 		}
 		return null;
-	}
-	catch (e){}
+	} catch (_e) {}
 	try {
 		const stat = await fs.stat(`${targetElement}.js`);
-		if(stat.isFile()) {
+		if (stat.isFile()) {
 			return targetFile;
 		}
 		return null;
-	}
-	catch (e) {}
+	} catch (_e) {}
 	try {
 		const stat = await fs.stat(`${targetElement}.mjs`);
-		if(stat.isFile()) {
+		if (stat.isFile()) {
 			return targetFile;
 		}
 		return null;
-	}
-	catch (e) {
+	} catch (_e) {
 		return null;
 	}
 };
 
-const replaceInlineImports = async (content: string, sourceFile: string): Promise<string> => {
+const replaceInlineImports = async (
+	content: string,
+	sourceFile: string,
+): Promise<string> => {
 	const pattern = /import\((.*?)\)/g;
 
 	while (true) {
@@ -53,7 +55,10 @@ const replaceInlineImports = async (content: string, sourceFile: string): Promis
 	}
 };
 
-const replaceExportImportDeclarations = async (content: string, sourceFile: string): Promise<string> => {
+const replaceExportImportDeclarations = async (
+	content: string,
+	sourceFile: string,
+): Promise<string> => {
 	const pattern = /(export|import)(.*) from ("(.*)");/g;
 
 	while (true) {
@@ -73,17 +78,18 @@ const replaceExportImportDeclarations = async (content: string, sourceFile: stri
 };
 
 const replaceDirname = (content: string): string => {
-	return content.replaceAll(/(?<!\))__dirname(?!\()/g, "import.meta.dirname")
+	return content
+		.replaceAll(/(?<!\))__dirname(?!\()/g, "import.meta.dirname")
 		.replaceAll(/(?<!\))__filename(?!\()/g, "import.meta.filename");
 };
 
-const replaceDeclarations = async (content: string, sourceFile: string): Promise<string> => {
+const replaceDeclarations = async (
+	content: string,
+	sourceFile: string,
+): Promise<string> => {
 	return await replaceInlineImports(
-		await replaceExportImportDeclarations(
-			replaceDirname(content),
-			sourceFile
-		),
-		sourceFile
+		await replaceExportImportDeclarations(replaceDirname(content), sourceFile),
+		sourceFile,
 	);
 };
 
@@ -93,15 +99,15 @@ const fileIsProcessable = (sourcepath: string) => {
 };
 
 const esmExtension = (extension: string) => {
-	return (
-		extension === ".js" ? ".mjs" :
-		extension === ".ts" ? ".mts" :
-		extension
-	);
+	return extension === ".js"
+		? ".mjs"
+		: extension === ".ts"
+			? ".mts"
+			: extension;
 };
 
 const processFile = async (sourceFile: string) => {
-	if(!fileIsProcessable(sourceFile)) {
+	if (!fileIsProcessable(sourceFile)) {
 		return;
 	}
 
@@ -130,10 +136,10 @@ const processDirectory = async (directory: string) => {
 const processElement = async (sourcePath: string) => {
 	const element = await fs.stat(sourcePath);
 
-	if(element.isDirectory()) {
+	if (element.isDirectory()) {
 		return await processDirectory(sourcePath);
 	}
-	if(element.isFile()) {
+	if (element.isFile()) {
 		return await processFile(sourcePath);
 	}
 };
