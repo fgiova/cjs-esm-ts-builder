@@ -1,1 +1,1 @@
-export * as Builder from "./compile";
+export * as Builder from "./compile.ts";

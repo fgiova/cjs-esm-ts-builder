@@ -86,9 +86,44 @@ build(options)
 - `buildFolder`: The folder where the build files will be generated. Default is `dist`.
 
 
-## Notes
-- Tested with Node.js >= 20
-- Work only on *nix systems (Linux, MacOS, etc.)
+## Requirements
+- Node.js >= 24
+- TypeScript >= 7 (use 1.x for TypeScript 5)
+- Works only on *nix systems (Linux, MacOS, etc.)
+
+## Configure tsconfig.json
+The builder runs `tsc` twice, overriding these options from the command line:
+- CJS: `--module commonjs --moduleResolution bundler --verbatimModuleSyntax false` (dynamic `import()` becomes `require()`, as in 1.x)
+- ESM: `--module esnext --moduleResolution bundler`, then rewrites relative imports to `.mjs`
+
+Both builds use `bundler`: TypeScript 7 removed `node10`, and with `nodenext` the output format follows the package.json `type`, so one package cannot emit both CJS and ESM. `bundler` only affects type checking during the build, not the emitted code.
+
+```json
+{
+    "extends": "@tsconfig/node24/tsconfig.json",
+    "compilerOptions": {
+        "outDir": "dist",
+        "rootDir": "src",
+        "declaration": true,
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "allowImportingTsExtensions": true,
+        "rewriteRelativeImportExtensions": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true
+    },
+    "include": ["src/**/*"]
+}
+```
+- Set `module: esnext` and `moduleResolution: bundler`, as the ESM build: with the `nodenext` of `@tsconfig/node22`/`@tsconfig/node24` and `verbatimModuleSyntax`, a package without `"type": "module"` fails type checking with TS1295.
+- Do not set `"type": "module"` in package.json: the CJS output uses `.js` files.
+- `verbatimModuleSyntax` is supported: the builder turns it off only for the CJS build, where it would forbid converting `import`/`export` to `require` (TS1295).
+- Relative imports may use the `.ts` extension (`import { a } from "./a.ts"`). Imports without extension still work.
+
+## Migrating from 1.x
+- Upgrade to `typescript@7` and Node.js 24.
+- In tsconfig, set `module`/`moduleResolution` as above and remove options TypeScript 7 dropped (`baseUrl`, `moduleResolution: node`/`node10`, `esModuleInterop: false`).
+- Type resolution now follows package.json `exports`: `@ts-expect-error` added for ESM-only packages such as `p-map` may become unused (TS2578), remove them.
 
 ## License
 Licensed under [MIT](./LICENSE).

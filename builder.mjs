@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import {build} from "./dist/esm/index.mjs";
 import arg from "arg";
+import { build } from "./dist/esm/index.mjs";
 
 const args = arg({
 	"--target": String,
@@ -11,7 +11,7 @@ const args = arg({
 	"-h": "--help",
 	"-t": "--target",
 	"-e": "--esmFolder",
-	"-c": "--cjsFolder"
+	"-c": "--cjsFolder",
 });
 
 const target = args["--target"] ?? "es2020";
@@ -37,10 +37,12 @@ build({
 	target,
 	buildFolder,
 	esmFolder,
-	cjsFolder
-}).then(() => {
-	console.log("Build completed successfully.");
-}).catch((error) => {
-	console.error("Build failed:", error);
-	process.exit(1);
-});
+	cjsFolder,
+})
+	.then(() => {
+		console.log("Build completed successfully.");
+	})
+	.catch((error) => {
+		console.error("Build failed:", error);
+		process.exit(1);
+	});

@@ -1,26 +1,17 @@
 {
-    "extends": "@tsconfig/node22/tsconfig.json",
-    "compilerOptions": {
-        "outDir": "./dist",
-        "rootDirs": [
-            "./src"
-        ],
-        "declaration": false,
-        "emitDecoratorMetadata": true,
-        "experimentalDecorators": true,
-        "sourceMap": false,
-        "noImplicitAny": true,
-        "resolveJsonModule": true,
-        "noUnusedLocals": true,
-        "typeRoots": [
-            "./node_modules/@types",
-            "./@types"
-        ],
-        "skipLibCheck": true
-    },
-    "exclude": ["node_modules", "dist"],
-    "include": [
-        "src",
-        "./@types"
-    ]
+	"extends": "@tsconfig/node24/tsconfig.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "./src",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"rewriteRelativeImportExtensions": true,
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		"noImplicitAny": true,
+		"noUnusedLocals": true
+	},
+	"exclude": ["node_modules", "dist"],
+	"include": ["src"]
 }
